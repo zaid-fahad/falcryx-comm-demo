@@ -1,0 +1,20 @@
+[Unit]
+Description=Drone Telemetry API Bridge
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+User={{USER}}
+Group={{USER}}
+WorkingDirectory={{PROJECT_DIR}}
+
+Environment=PYTHONUNBUFFERED=1
+
+# Exec: Run Uvicorn from venv, listening on all interfaces
+ExecStart={{PROJECT_DIR}}/venv/bin/uvicorn api_server:app --host 0.0.0.0 --port 8000
+
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

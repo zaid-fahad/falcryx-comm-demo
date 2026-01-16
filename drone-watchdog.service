@@ -1,0 +1,23 @@
+[Unit]
+Description=Drone Watchdog Safety Service
+# Wait until network is actually online (IP assigned), not just the service started
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+User={{USER}}
+Group={{USER}}
+WorkingDirectory={{PROJECT_DIR}}
+
+# Environment: Ensure Python logs print immediately to journalctl
+Environment=PYTHONUNBUFFERED=1
+
+# Exec: Point to the venv python
+ExecStart={{PROJECT_DIR}}/venv/bin/python {{PROJECT_DIR}}/drone_watchdog.py
+
+# Restart Logic: Always restart, but wait 5s to prevent thrashing
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
